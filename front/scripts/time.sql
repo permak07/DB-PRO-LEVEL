@@ -1,7 +1,7 @@
 -- Ресурс (метрика) "Время": структура и наполнение
 do $$
 declare
-	v_date date := date '2012-01-01';
+	v_date date := date '2013-07-23';
 	v_months text[] := array[
 		'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
 		'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
@@ -40,8 +40,7 @@ begin
 	comment on column dim_time.quarter_name is 'Название квартала';
 	comment on column dim_time.date_add is 'Дата добавления записи';
 
-	-- Наполнение календарём на 2012-2026 гг. (180 месяцев)
-	while v_date <= date '2026-12-01' loop
+	while v_date <= date '2023-12-04' loop
 		v_quarter := (extract(month from v_date)::int - 1) / 3 + 1;
 
 		insert into dim_time(
@@ -54,8 +53,8 @@ begin
 			quarter_name
 		) values (
 			extract(year from v_date)::int * 100 + extract(month from v_date)::int,
-			v_date,
-			(v_date + interval '1 month - 1 day')::date,
+            date_trunc('month', v_date)::date,
+            (date_trunc('month', v_date) + interval '1 month - 1 day')::date,
 			v_months[extract(month from v_date)::int],
 			extract(year from v_date)::int,
 			v_quarter,
